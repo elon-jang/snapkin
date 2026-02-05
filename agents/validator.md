@@ -4,7 +4,7 @@ description: |
   Lightweight validation agent — scans Napkin Stack for security issues, structural problems, and duplicates.
   Read-only: reports findings, does NOT write files. Orchestrator handles fixes.
 tools: ["Read", "Grep", "Glob"]
-model: sonnet
+model: haiku
 color: red
 ---
 

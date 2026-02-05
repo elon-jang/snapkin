@@ -46,3 +46,11 @@
 - **[Domain]** Claude Code plugin marketplace registration (claude-kit) requires marketplace.json with owner + author fields, plugin.json with matching version, GitHub repo URL in homepage/repository fields — files located in .claude-plugin/ directory.
 - **[Decision]** Version bumped from 1.0.0 to 2.0.0 for marketplace release — semantic versioning convention: major version 2.0 signals public release milestone vs 1.x for internal/dev iterations.
 - **[Decision]** Created docs/blog-wrap-vs-snapkin.md (1225 lines) as user-facing architectural comparison with session-wrap — complements internal comparison doc, serves dual purpose as marketing explanation and design rationale archive.
+- **[Future]** /snapkin:insights 명령어 추가 고려 — LESSONS.md 분석 기능 (카테고리별 필터, 키워드 검색, 주간/월간 회고, 반복 패턴 탐지)으로 축적된 지식에서 인사이트 도출 지원.
+
+## 2026-02-06
+
+- **[Decision]** Unified `/snapkin` command with subcommand routing — Consolidated `/snapkin-init`, `/snapkin-lesson`, and mode variations into single command with argument parsing (e.g., `/snapkin init`, `/snapkin quick [msg]`) — improves discoverability and reduces skill file proliferation.
+- **[Decision]** Migrated command definitions from `commands/*.md` to `skills/snapkin/impl/*.md` structure — separates routing logic (SKILL.md) from implementation details (impl/full.md, impl/init.md, impl/lesson.md, impl/insights.md), cleaner separation of concerns.
+- **[Error-Fix]** Fixed validator agent model specification in agents/validator.md — was incorrectly set to `sonnet` instead of `haiku`, violated design decision from previous session (entry #35) that validator should use cheaper haiku model for read-only validation tasks.
+- **[Insight]** Command unification reduces cognitive overhead for users — Single `/snapkin` entry point with inline help/routing is easier to discover than remembering multiple `/snapkin-*` command names, especially for infrequent users.

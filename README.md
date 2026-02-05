@@ -15,9 +15,12 @@ Multi-Agent Session Management Protocol — 2 parallel agents that sync session 
 
 | Command | Description |
 |---------|-------------|
-| `/snapkin:snapkin` | Full session wrap-up — 2 agents update both docs in parallel, then commit |
-| `/snapkin:snapkin-init` | Initialize the 2 Napkin Stack documents for a new project |
-| `/snapkin:snapkin-lesson [category] <text>` | Quickly add a lesson entry to LESSONS.md |
+| `/snapkin` | Full session wrap-up — 2 agents update both docs in parallel, then commit |
+| `/snapkin quick [msg]` | Quick sync — Session Context only, no agents |
+| `/snapkin review` | Full wrap-up with user confirmation before commit |
+| `/snapkin init` | Initialize the 2 Napkin Stack documents for a new project |
+| `/snapkin lesson [tag] <text>` | Quickly add a lesson entry to LESSONS.md |
+| `/snapkin insights [mode]` | Analyze LESSONS.md — stats, filters, search, retrospectives |
 
 ## Architecture
 
@@ -61,7 +64,7 @@ Multi-Agent Session Management Protocol — 2 parallel agents that sync session 
 ```bash
 git clone https://github.com/elon-jang/snapkin.git
 cd snapkin
-claude  # /snapkin:* 커맨드 자동 활성화
+claude  # /snapkin 커맨드 자동 활성화
 ```
 
 ### 원격 (다른 사용자)
@@ -76,9 +79,33 @@ claude  # /snapkin:* 커맨드 자동 활성화
 
 ## Quick Start
 
-1. `/snapkin:snapkin-init` — Generate the 2 base documents
+1. `/snapkin init` — Generate the 2 base documents
 2. Work on your project as usual
-3. `/snapkin:snapkin` — Run full session wrap-up before ending
+3. `/snapkin` — Run full session wrap-up before ending
+
+## Troubleshooting
+
+### Commands not showing up
+
+If `/snapkin` commands don't appear after installation:
+
+```bash
+# Clear the plugin cache
+rm -rf ~/.claude/plugins/cache/snapkin/
+
+# Start a new Claude Code session
+claude
+```
+
+> **Note**: Cache clear only takes effect after starting a **new session**. The skill list is loaded at session start.
+
+### "Command not found" after editing
+
+When developing or modifying Snapkin files locally:
+
+1. Clear cache: `rm -rf ~/.claude/plugins/cache/snapkin/`
+2. Exit current Claude Code session
+3. Start fresh: `claude`
 
 ## Development
 
