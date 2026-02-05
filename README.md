@@ -80,6 +80,14 @@ claude  # /snapkin:* 커맨드 자동 활성화
 2. Work on your project as usual
 3. `/snapkin:snapkin` — Run full session wrap-up before ending
 
+## Development
+
+```bash
+# After editing plugin files (agents, commands, skills), clear cache:
+rm -rf ~/.claude/plugins/cache/snapkin/
+# Then start a new Claude Code session for changes to take effect
+```
+
 ## Design Principles
 
 - **Strict file ownership**: Each agent only writes to its assigned files — no conflicts
