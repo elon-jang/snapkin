@@ -54,7 +54,7 @@ No blockers.
 
 ### Next Entry Point
 
-Run `/snapkin:snapkin` after your first work session to populate this section.
+- **[P3]** Run `/snapkin:snapkin` after your first work session to populate this section.
 
 ### Recent Changes
 

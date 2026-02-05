@@ -1,7 +1,7 @@
 ---
 name: snapkin
 description: Full session parallel cleanup - 2 agents update 2 project docs and commit
-argument-hint: ""
+argument-hint: "[quick [message]] | [review]"
 allowed-tools:
   - Bash
   - Read
@@ -17,6 +17,62 @@ allowed-tools:
 
 Run the complete 4-Phase multi-agent session wrap-up. 2 parallel agents update 2 project documents, then commit.
 
+## Mode Selection
+
+Parse the command arguments:
+
+| Invocation | Mode | Behavior |
+|------------|------|----------|
+| `/snapkin` | Full | 4-phase workflow (기본) |
+| `/snapkin quick` | Quick | Phase 1 최소 → Phase 4 커밋 |
+| `/snapkin quick <message>` | Quick+Message | Phase 1 최소 → 메시지로 커밋 |
+| `/snapkin review` | Full+Review | 4-phase + 커밋 전 사용자 확인 |
+
+### Quick Mode Workflow
+
+`quick` 인자 감지 시 아래 워크플로우를 실행하고, Phase 1~4를 건너뛴다.
+
+#### Quick Phase 1: Minimal Dispatch
+
+1. 베이스라인 탐지 + git diff (기존과 동일)
+2. CLAUDE.md만 읽기 (LESSONS.md 건너뜀)
+3. diff --stat에서 1줄 요약 자동 생성
+
+#### Quick Phase 2: SKIP
+
+에이전트 호출 없음.
+
+#### Quick Phase 3: Session Context 직접 업데이트
+
+Edit 도구로 CLAUDE.md의 Session Context 마커 사이만 업데이트:
+- `Last Sync` 날짜를 오늘로
+- `Session` 설명을 quick 메시지 또는 자동 요약으로
+- `Active Work`을 git diff --stat 기반 간략 요약으로
+- 나머지 하위 섹션(Blockers, Next Entry Point, Recent Changes, Key Files)은 변경하지 않음
+
+#### Quick Phase 4: Commit
+
+```bash
+git add CLAUDE.md
+git commit -m "docs: snapkin quick sync (YYYY-MM-DD) - [message or auto-summary]"
+```
+
+#### Quick Report
+
+```markdown
+## Snapkin Quick Sync Complete
+
+**Date**: YYYY-MM-DD
+**Commit**: [hash]
+**Mode**: Quick
+
+Session Context 업데이트됨. 전체 레슨 추출은 `/snapkin`을 사용하세요.
+```
+
+> Quick 모드 완료 후 나머지 Phase는 실행하지 않는다.
+
+---
+
 ## Phase 1: Dispatch (Data Collection)
 
 ### Step 1.1: Collect Git Data
@@ -26,7 +82,7 @@ Run these commands to understand what changed this session:
 **Step A: Find session baseline** — locate the last snapkin sync commit to diff against the full session, not just the last commit:
 
 ```bash
-git log --oneline --grep="snapkin session sync" -1 --format="%H"
+git log --oneline --grep="snapkin.*sync" -1 --format="%H"
 ```
 
 **Step B: Diff from baseline**
@@ -133,45 +189,92 @@ Follow your agent instructions to:
 
 ---
 
-## Phase 3: Synthesize & Validate
+## Phase 3: Validate
 
-After both agents complete, the orchestrator performs validation.
+### Step 3.1: Read Updated Files
 
-### Step 3.1: Security Scan
+auditor와 historian이 작성한 최신 CLAUDE.md, LESSONS.md를 읽는다.
 
-Search both Napkin Stack files for sensitive data patterns:
+### Step 3.2: Launch Validator
 
 ```
-Grep patterns across CLAUDE.md, LESSONS.md:
-- API[_-]?KEY|api[_-]?key
-- PASSWORD|password|passwd
-- TOKEN|token (but not as a general word — look for actual values)
-- SECRET|secret
-- sk-[a-zA-Z0-9]
-- ghp_[a-zA-Z0-9]
-- \.env values (KEY=value patterns with actual values)
+Task(
+    subagent_type="snapkin:validator",
+    model="haiku",
+    description="Validate Napkin Stack files",
+    prompt="""
+You are the Validator agent. Check these files for issues.
+
+## Current CLAUDE.md
+{updated_claude_md}
+
+## Current LESSONS.md
+{updated_lessons_md}
+
+Today's date: YYYY-MM-DD
+
+Run all validation checks and report findings.
+"""
+)
 ```
 
-If sensitive data is found: **remove it immediately** using Edit, replacing with `[REDACTED]` or the variable name only.
+### Step 3.3: Handle Results
 
-### Step 3.2: Session Context Structure Validation
+- **All checks passed**: Phase 4로 진행 (또는 review 모드면 Phase 3.5)
+- **Issues found**: 오케스트레이터가 Edit 도구로 수정
+  - Security 이슈 → 민감 데이터를 `[REDACTED]` 또는 변수명으로 교체
+  - Structure 이슈 → 누락된 섹션/마커 추가
+  - Duplicate 이슈 → 덜 상세한 쪽 제거
+  - Size 경고 → 리스트 요약 또는 축소
 
-Verify CLAUDE.md has correct Session Context structure:
-1. `<!-- SNAPKIN:SESSION_CONTEXT_START -->` marker exists
-2. `<!-- SNAPKIN:SESSION_CONTEXT_END -->` marker exists
-3. Required sub-sections present: Last Sync, Active Work, Blockers, Next Entry Point, Recent Changes, Key Files
-4. Date in Last Sync is today's date
+> **Fallback**: validator 에이전트 호출 실패 시, 인라인 검증 로직으로 폴백한다:
+> - Security: Grep으로 `API[_-]?KEY`, `PASSWORD`, `sk-`, `ghp_`, `SECRET` 패턴 검색
+> - Structure: SNAPKIN 마커 존재 여부 + 필수 하위 섹션 확인
+> - Duplicates: LESSONS.md에서 유사 항목, CLAUDE.md 컨벤션 중복 수동 확인
 
-Fix any structural issues by editing CLAUDE.md directly.
+---
 
-### Step 3.3: Duplicate Detection
+## Phase 3.5: User Review (review 모드에서만 실행)
 
-Scan for:
-- Duplicate lesson entries in LESSONS.md
-- Repeated rules in CLAUDE.md conventions section
-- Contradictory information across files
+> `/snapkin review`로 호출된 경우에만 이 단계를 실행한다. 기본 모드에서는 Phase 4로 바로 진행.
 
-Remove duplicates, keep the more detailed version.
+### Step 3.5.1: 변경 요약 표시
+
+```markdown
+## Session Sync 요약 — 커밋 대기 중
+
+### CLAUDE.md
+- 컨벤션: [변경된 섹션 목록 또는 "변경 없음"]
+- Session Context: [세션 초점]으로 재작성
+- Next Entry Point: [P0-P3 요약]
+
+### LESSONS.md
+- 새 레슨: [N개 추가]
+- 카테고리: [사용된 태그 목록]
+```
+
+### Step 3.5.2: 사용자 질문
+
+```
+AskUserQuestion(
+    questions=[{
+        "question": "어떻게 진행할까요?",
+        "header": "Snapkin Sync",
+        "multiSelect": false,
+        "options": [
+            {"label": "커밋 (Recommended)", "description": "CLAUDE.md, LESSONS.md를 스테이징하고 커밋"},
+            {"label": "변경사항 확인", "description": "커밋 전에 전체 diff를 먼저 보여줌"},
+            {"label": "커밋 건너뛰기", "description": "파일 변경은 유지하되 커밋하지 않음"}
+        ]
+    }]
+)
+```
+
+### Step 3.5.3: 선택 처리
+
+- **커밋**: Phase 4로 진행
+- **변경사항 확인**: `git diff CLAUDE.md LESSONS.md` 실행 후, 다시 "커밋 / 건너뛰기" 선택
+- **커밋 건너뛰기**: "변경사항이 파일에 저장되었습니다. 수동으로 커밋하려면: `git add CLAUDE.md LESSONS.md && git commit`" 표시 후 종료
 
 ---
 

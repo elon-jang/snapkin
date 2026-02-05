@@ -39,6 +39,33 @@ From the git diff and session summary, extract learnings:
 - What prompting patterns worked well? → `[Prompt]`
 - What ideas surfaced for future work? → `[Future]`
 
+#### Deep Extraction (더 깊이 찾기)
+
+- **실패한 시도**: 어떤 접근이 실패했는가? → `[Error-Fix]`로 기록. 시도한 것, 실패 이유, 대안을 포함.
+  - 예: `[Error-Fix] Next.js middleware에서 window.location 리다이렉트 시도 — edge runtime이라 실패. NextResponse.redirect() 사용해야 함.`
+
+- **프로세스 개선**: 워크플로우 최적화 발견? → `[Insight]` 또는 `[Decision]`
+  - 예: `[Insight] 테스트 전 type-check를 먼저 실행하면 실패의 80%를 더 빨리 잡음 — CI 파이프라인 순서 변경.`
+
+- **도구/라이브러리 발견**: 문제를 해결한 라이브러리, CLI 플래그, 설정 옵션 → `[Domain]` 또는 `[Insight]`
+
+- **찾기 어려웠던 정보**: 상당한 탐색이 필요했던 정보. 다음 세션이 재발견할 필요 없도록 기록.
+
+### Automation Candidate Detection
+
+세션 분석 중 자동화 가능성이 보이면 `[Future]` 태그로 기록:
+
+- **반복 수동 작업**: 같은 명령어 시퀀스가 반복되는 패턴
+- **반복 에러 패턴**: 기존 LESSONS.md의 `[Error-Fix]`와 유사한 버그 재발
+- **워크플로우 마찰**: 세션 요약에 우회 작업, 수동 단계가 언급된 경우
+
+Format:
+```markdown
+- **[Future]** Automation candidate: DB 마이그레이션이 스키마 변경 후 항상 수동 실행됨 — pre-commit hook 또는 npm script로 자동화 고려.
+```
+
+명확하고 구체적인 패턴에서만 추가. 억지로 자동화를 제안하지 않는다.
+
 ### Step 2: Duplicate Check
 
 For each candidate lesson, search the existing LESSONS.md:

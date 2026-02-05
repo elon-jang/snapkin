@@ -94,12 +94,25 @@ List any blockers preventing progress. If none, state "No blockers."
 
 ### Next Entry Point
 
-**This is the most important section.** Tell the next session exactly where to start:
+**This is the most important section.** Tell the next session exactly where to start, prioritized by urgency.
 
-- Specific file paths to open first
-- Specific functions to look at
-- What to do next, step by step
-- Any context needed that isn't obvious from the code
+Use P0-P3 tags:
+- **P0**: Blocking — production bugs, security issues, broken builds
+- **P1**: Critical — incomplete features, significant tech debt
+- **P2**: Important — code quality, docs, test coverage
+- **P3**: Nice-to-have — future enhancements, experiments
+
+Format:
+```
+- **[P1]** Complete user registration flow — `src/auth/register.ts:45`
+- **[P2]** Add tests for payment module — `tests/payment/`
+- **[P3]** Explore caching strategy for API
+```
+
+Rules:
+- At least 1 entry (even if just P3)
+- Maximum 5 entries, highest priority first
+- Each entry must be actionable: include file paths, function names, or specific steps
 
 ### Recent Changes
 

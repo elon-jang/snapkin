@@ -13,6 +13,24 @@
 - Each agent has strict file ownership — no cross-writes
 - `README.md` is read-only — not auto-written by any agent
 
+## Execution Modes
+
+| Mode | Command | Behavior |
+|------|---------|----------|
+| **Full** | `/snapkin` | 4-phase workflow: dispatch → parallel agents → validator → commit |
+| **Quick** | `/snapkin quick [msg]` | Session Context only, no agents, fast commit |
+| **Review** | `/snapkin review` | Full workflow + user confirmation before commit |
+
+See `commands/snapkin.md` for detailed mode specifications.
+
+## Agent Architecture
+
+| Agent | Owns | Model | Responsibility |
+|-------|------|-------|----------------|
+| **historian** | LESSONS.md | Sonnet | Extract lessons, categorize, detect automation candidates |
+| **auditor** | CLAUDE.md | Sonnet | Update conventions, rewrite Session Context with P0-P3 priorities |
+| **validator** | (read-only) | Haiku | Security scan, structure validation, duplicate detection, size limits |
+
 ## Important Rules
 
 - Never commit secrets, API keys, or credentials
@@ -21,6 +39,8 @@
 - Session Context section in CLAUDE.md is fully rewritten each sync, not appended
 - Plugin cache at `~/.claude/plugins/cache/snapkin/` must be cleared manually during development
 - Cache clear only takes effect in new sessions (skill list loaded at session start)
+- Next Entry Point uses P0-P3 priority tags: P0 (blocking), P1 (critical), P2 (important), P3 (nice-to-have)
+- At least 1 Next Entry Point required, max 5 entries, highest priority first
 
 ## File Structure
 
@@ -35,11 +55,14 @@ snapkin/
 ├── LESSONS.md              # Session learnings, categorized insights
 ├── agents/
 │   ├── auditor.md          # CLAUDE.md owner (conventions + session context)
-│   └── historian.md        # LESSONS.md owner
+│   ├── historian.md        # LESSONS.md owner
+│   └── validator.md        # Read-only validator (Phase 3)
 ├── commands/
 │   ├── snapkin.md          # Full session wrap-up command
 │   ├── snapkin-init.md     # Initialize Napkin Stack
 │   └── snapkin-lesson.md   # Quick lesson entry
+├── docs/
+│   └── comparison-session-wrap.md  # Architecture comparison with session-wrap
 └── skills/
     └── snapkin-workflow/
         ├── SKILL.md        # Intent routing, workflow documentation

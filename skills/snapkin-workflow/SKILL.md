@@ -15,13 +15,15 @@ Analyze the user's request and route to the correct command:
 | Intent | Route To | Examples |
 |--------|----------|----------|
 | Full session wrap-up | `/snapkin:snapkin` | "정리해줘", "세션 마무리", "session wrap up", "docs sync", "세션 종료" |
+| Quick sync | `/snapkin:snapkin quick` | "빨리 정리", "quick wrap", "간단히 커밋" |
+| Review before commit | `/snapkin:snapkin review` | "확인하고 커밋", "review wrap" |
 | Project initialization | `/snapkin:snapkin-init` | "프로젝트 초기화", "snapkin init", "napkin stack 만들어" |
 | Quick lesson | `/snapkin:snapkin-lesson` | "레슨 기록", "교훈 남겨", "이거 기억해둬" |
 | Plan update (removed) | — | "계획 변경", "플랜 업데이트" → 제거됨. `[Future]` 태그로 `/snapkin:snapkin-lesson`에 기록하세요. |
 
 ## The Napkin Stack
 
-2 project documents managed by 2 specialized agents:
+2 project documents managed by 3 specialized agents:
 
 ```
 ┌─────────────────────────────────────────┐
@@ -31,29 +33,39 @@ Analyze the user's request and route to the correct command:
 │          │                              │
 │ LESSONS  │ CLAUDE.md                    │
 │  .md     │ (conventions + session ctx)  │
-└──────────┴──────────────────────────────┘
+├──────────┴──────────────────────────────┤
+│ validator (read-only)                   │
+│ 보안 + 구조 + 중복 + 사이즈 검사        │
+└─────────────────────────────────────────┘
 ```
 
 ## Full Session Workflow (/snapkin:snapkin)
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│  Phase 1: Dispatch                                      │
-│  git diff + read existing docs + build session summary  │
-├─────────────────────────────────────────────────────────┤
-│  Phase 2: Parallel Scribble                             │
-│  ┌───────────┐  ┌──────────────────────────────┐        │
-│  │ historian  │  │           auditor            │        │
-│  │ LESSONS.md │  │ CLAUDE.md (conventions +     │        │
-│  │            │  │   session context)           │        │
-│  └───────────┘  └──────────────────────────────┘        │
-├─────────────────────────────────────────────────────────┤
-│  Phase 3: Synthesize & Validate                         │
-│  Security scan + session context check + dedup          │
-├─────────────────────────────────────────────────────────┤
-│  Phase 4: Snap-Commit                                   │
-│  git add 2 files + commit                               │
-└─────────────────────────────────────────────────────────┘
+│  Mode Selection: /snapkin | /snapkin quick | /snapkin review │
+├─────────────────────┬───────────────────────────────────┤
+│  QUICK MODE         │  FULL MODE (기본) / REVIEW MODE   │
+├─────────────────────┼───────────────────────────────────┤
+│ P1: git diff 수집   │ P1: git diff + docs 읽기 + 요약   │
+│     CLAUDE.md만 읽기│                                   │
+├─────────────────────┼───────────────────────────────────┤
+│ P2: 건너뜀          │ P2: Parallel Scribble             │
+│                     │ ┌──────────┐  ┌──────────┐        │
+│                     │ │historian │  │ auditor  │        │
+│                     │ │LESSONS.md│  │CLAUDE.md │        │
+│                     │ └──────────┘  └──────────┘        │
+├─────────────────────┼───────────────────────────────────┤
+│ P3: 오케스트레이터가│ P3: Validator (read-only)          │
+│     Session Context │ 보안+구조+중복+사이즈 검사         │
+│     직접 업데이트   │ 오케스트레이터가 이슈 수정         │
+├─────────────────────┼───────────────────────────────────┤
+│                     │ P3.5: User Review (review만)       │
+│                     │ AskUserQuestion → 커밋/검토/건너뛰기│
+├─────────────────────┼───────────────────────────────────┤
+│ P4: Quick Commit    │ P4: Snap-Commit                   │
+│ git add CLAUDE.md   │ git add CLAUDE.md LESSONS.md      │
+└─────────────────────┴───────────────────────────────────┘
 ```
 
 ### Phase 2: Agent Invocation
@@ -97,5 +109,7 @@ git commit -m "docs: snapkin session sync (YYYY-MM-DD) - [Summary]"
 | When | Use |
 |------|-----|
 | End of session | `/snapkin:snapkin` |
+| Quick sync (no lessons) | `/snapkin:snapkin quick` or `/snapkin:snapkin quick "message"` |
+| Review before commit | `/snapkin:snapkin review` |
 | New project | `/snapkin:snapkin-init` |
 | Learn something | `/snapkin:snapkin-lesson [tag] text` |

@@ -31,3 +31,9 @@
 - **[Error-Fix]** snapkin-lesson command was missing Write tool in allowed-tools — command could not actually write to LESSONS.md despite being its primary purpose.
 - **[Decision]** Added routing table entry for removed /snapkin:plan and /snapkin-plan triggers in SKILL.md — provides migration guidance for users attempting to use deprecated command.
 - **[Insight]** Claude Code plugin cache is located at `~/.claude/plugins/cache/<plugin-name>/` and must be manually cleared with `rm -rf` during development to see command/skill changes — cache clear only takes effect in new sessions since skill list loads at session start, not mid-session.
+- **[Decision]** Snapkin v2: Added 3 execution modes (Full/Quick/Review) via command argument parsing — single command with mode dispatch provides better UX than multiple commands.
+- **[Decision]** Validator agent uses haiku model instead of sonnet — read-only validation tasks (pattern matching, structure checks) don't need sonnet's reasoning depth, optimizes cost and latency.
+- **[Decision]** Git baseline detection changed from exact string "snapkin session sync" to regex "snapkin.*sync" — catches both full and quick sync commits for accurate session diff.
+- **[Decision]** P0-P3 priority tags added to Next Entry Point: P0 (blocking), P1 (critical), P2 (important), P3 (nice-to-have) — makes session handoff explicit with clear urgency levels.
+- **[Insight]** Quick mode only updates temporal Session Context sections (Last Sync, Session, Active Work), preserving cumulative sections (Blockers, Next Entry Point) — temporal vs cumulative distinction enables fast checkpoints without losing cross-session state.
+- **[Insight]** Read-only validation agent pattern: validator checks and reports, orchestrator fixes — Single Responsibility Principle for agents makes prompts simpler and debugging easier.
