@@ -100,12 +100,14 @@ rm -rf ~/.claude/plugins/cache/snapkin/
 ### Last Sync
 
 - **Date**: 2026-02-05
-- **Session**: Quick mode test
+- **Session**: Blog post completion and marketplace submission
 
 ### Active Work
 
-- Testing Quick mode workflow — no file changes since last full sync
-- Validating `/snapkin quick "message"` execution path
+- Completed 1225-line blog post comparing session-wrap vs Snapkin architecture and philosophy
+- Bumped plugin version to 2.0.0 in both plugin.json and marketplace.json
+- Published GitHub repository at elon-jang/snapkin (standalone plugin)
+- Registered with claude-kit marketplace (elon-jang/claude-plugins)
 
 ### Blockers
 
@@ -113,32 +115,23 @@ No blockers.
 
 ### Next Entry Point
 
-- **[P2]** Test Snapkin v2 in real session — validate Quick mode, Review mode, validator Phase 3 — `/snapkin quick "test run"`
-- **[P2]** Verify P0-P3 priority format in Next Entry Point output — `agents/auditor.md:L100-120`
-- **[P3]** Document blog post comparing wrap vs snapkin approach — `docs/blog-wrap-vs-snapkin.md` (currently untracked)
-- **[P3]** Consider marketplace submission after v2 stabilization
+- **[P1]** Test review mode end-to-end — verify user confirmation step before commit — `/snapkin review`
+- **[P2]** Install Snapkin in different environment to validate setup flow — test on fresh machine or clone
+- **[P3]** Share blog post after marketplace approval — `docs/blog-wrap-vs-snapkin.md`
 
 ### Recent Changes
 
-- `agents/validator.md` — New read-only validator agent (security, structure, dedup, size)
-- `agents/historian.md` — Added Deep Extraction + Automation Candidate Detection
-- `agents/auditor.md` — P0-P3 priority format for Next Entry Point
-- `commands/snapkin.md` — Mode dispatch (Full/Quick/Review), 4-phase workflow
-- `docs/comparison-session-wrap.md` — Architecture comparison document
-- `skills/snapkin-workflow/SKILL.md` — Updated workflow diagrams
-- `templates/CLAUDE.template.md` — P3 tag format example
-- `README.md` — Added cache-clearing note to Development section
-- `LESSONS.md` — Session wrap lessons (in progress)
+- `docs/blog-wrap-vs-snapkin.md` — NEW 1225-line comparison blog post (Korean)
+- `.claude-plugin/plugin.json` — Version bumped to 2.0.0
+- `.claude-plugin/marketplace.json` — Version bumped to 2.0.0
 
 ### Key Files
 
 ```
+docs/blog-wrap-vs-snapkin.md     — Philosophy comparison (session-wrap vs Snapkin)
 commands/snapkin.md              — Mode dispatch + 4-phase orchestration
-agents/validator.md              — Phase 3 validator (security, structure, dedup)
 agents/auditor.md                — CLAUDE.md owner with P0-P3 priorities
 agents/historian.md              — LESSONS.md owner with deep extraction
-skills/snapkin-workflow/SKILL.md — Intent routing + workflow documentation
-docs/comparison-session-wrap.md  — Architecture comparison with session-wrap
-CLAUDE.md                        — Conventions + session context
+.claude-plugin/marketplace.json  — Marketplace metadata v2.0.0
 ```
 <!-- SNAPKIN:SESSION_CONTEXT_END -->
