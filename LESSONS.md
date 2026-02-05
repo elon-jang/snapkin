@@ -30,3 +30,4 @@
 - **[Decision]** Added Key Files section to Session Context alongside Recent Changes — provides richer context for agents beyond just modified files, includes core documentation and templates.
 - **[Error-Fix]** snapkin-lesson command was missing Write tool in allowed-tools — command could not actually write to LESSONS.md despite being its primary purpose.
 - **[Decision]** Added routing table entry for removed /snapkin:plan and /snapkin-plan triggers in SKILL.md — provides migration guidance for users attempting to use deprecated command.
+- **[Insight]** Claude Code plugin cache is located at `~/.claude/plugins/cache/<plugin-name>/` and must be manually cleared with `rm -rf` during development to see command/skill changes — cache clear only takes effect in new sessions since skill list loads at session start, not mid-session.

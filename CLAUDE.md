@@ -19,24 +19,33 @@
 - Always run tests before committing
 - Document variable names only, never actual values
 - Session Context section in CLAUDE.md is fully rewritten each sync, not appended
+- Plugin cache at `~/.claude/plugins/cache/snapkin/` must be cleared manually during development
+- Cache clear only takes effect in new sessions (skill list loaded at session start)
 
 ## File Structure
 
 ```
 snapkin/
-├── README.md          # User-facing project documentation (read-only)
-├── CLAUDE.md          # Code conventions + session context
-├── LESSONS.md         # Session learnings, categorized insights
+├── .claude-plugin/
+│   ├── plugin.json         # Claude Code plugin metadata
+│   └── marketplace.json    # Marketplace submission metadata
+├── .gitignore              # Git ignore patterns
+├── README.md               # User-facing project documentation (read-only)
+├── CLAUDE.md               # Code conventions + session context
+├── LESSONS.md              # Session learnings, categorized insights
 ├── agents/
-│   ├── auditor.md     # CLAUDE.md owner (conventions + session context)
-│   └── historian.md   # LESSONS.md owner
+│   ├── auditor.md          # CLAUDE.md owner (conventions + session context)
+│   └── historian.md        # LESSONS.md owner
 ├── commands/
-│   ├── snapkin.md         # Full session wrap-up command
-│   ├── snapkin-init.md    # Initialize Napkin Stack
-│   └── snapkin-lesson.md  # Quick lesson entry
+│   ├── snapkin.md          # Full session wrap-up command
+│   ├── snapkin-init.md     # Initialize Napkin Stack
+│   └── snapkin-lesson.md   # Quick lesson entry
 └── skills/
     └── snapkin-workflow/
-        └── templates/     # Template files for init
+        ├── SKILL.md        # Intent routing, workflow documentation
+        └── templates/
+            ├── CLAUDE.template.md   # Template for CLAUDE.md initialization
+            └── LESSONS.template.md  # Template for LESSONS.md initialization
 ```
 
 ## Dependencies
@@ -55,6 +64,9 @@ claude  # /snapkin:* commands auto-activate
 
 # Test
 # Manual testing via Claude Code CLI
+
+# Clear plugin cache during development (requires new session to take effect)
+rm -rf ~/.claude/plugins/cache/snapkin/
 ```
 
 <!-- SNAPKIN:SESSION_CONTEXT_START -->
@@ -65,16 +77,15 @@ claude  # /snapkin:* commands auto-activate
 ### Last Sync
 
 - **Date**: 2026-02-05
-- **Session**: P0/P1/P2 bug fixes and Session Context improvements
+- **Session**: Initial git commit and plugin cache investigation
 
 ### Active Work
 
-- Fixed subagent_type namespace bug (historian → historian.md, auditor → auditor.md)
-- Changed git diff strategy from HEAD~1 to baseline detection (last snapkin sync commit)
-- Added removed plan trigger handling guidance to workflow skill
-- Implemented Session Context size guidelines (40 lines total, max 10 items per list)
-- Added Key Files section to Session Context for critical file awareness
-- Added Write tool to snapkin-lesson allowed tools
+- Committed all 12 untracked plugin source files to git (agents, commands, skills, plugin metadata, README, .gitignore)
+- Investigated plugin cache issue — old command version loading despite edits
+- Cleared plugin cache at `~/.claude/plugins/cache/snapkin/` to resolve stale loading
+- Added e2e test trigger comment to SKILL.md to verify cache fix and baseline detection
+- Confirmed cache clear only takes effect in new sessions (skill list loaded at session start)
 
 ### Blockers
 
@@ -82,19 +93,16 @@ No blockers.
 
 ### Next Entry Point
 
-Session improvement batch complete. Next steps:
-- Investigate plugin cache issue (old command version still loading after edits)
-- Test full `/snapkin:snapkin` workflow end-to-end to validate all fixes
-- Verify git diff baseline detection works correctly in practice
+All source files now in git. Cache clear process documented. Next steps:
+- Start new session to verify cache clear took effect
+- Test full `/snapkin:snapkin` workflow end-to-end with fresh cache
+- Verify git diff baseline detection works correctly (should show commits a10765c and 41bcd04)
 
 ### Recent Changes
 
-- `commands/snapkin.md` — Fixed subagent_type bug, git diff baseline detection, Key Files validation
-- `skills/snapkin-workflow/SKILL.md` — Fixed subagent_type names, added removed plan guidance
-- `agents/auditor.md` — Added Key Files sub-section and Size Guidelines to Session Context
-- `skills/snapkin-workflow/templates/CLAUDE.template.md` — Added Key Files section
-- `CLAUDE.md` — Added Key Files section to Session Context
-- `commands/snapkin-lesson.md` — Added Write to allowed-tools
+- All 12 plugin source files — Initial commit (agents, commands, skills, plugin metadata, docs)
+- `skills/snapkin-workflow/SKILL.md` — Added e2e test trigger comment
+- `CLAUDE.md` — Updated File Structure with .claude-plugin/ and templates, added cache clear instructions
 
 ### Key Files
 
@@ -104,5 +112,6 @@ agents/auditor.md                — CLAUDE.md owner (conventions + session cont
 agents/historian.md              — LESSONS.md owner
 skills/snapkin-workflow/SKILL.md — Intent routing, workflow documentation
 CLAUDE.md                        — Project conventions + session state
+.claude-plugin/plugin.json       — Plugin metadata for Claude Code CLI
 ```
 <!-- SNAPKIN:SESSION_CONTEXT_END -->
