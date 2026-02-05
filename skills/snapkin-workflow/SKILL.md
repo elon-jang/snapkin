@@ -99,3 +99,5 @@ git commit -m "docs: snapkin session sync (YYYY-MM-DD) - [Summary]"
 | End of session | `/snapkin:snapkin` |
 | New project | `/snapkin:snapkin-init` |
 | Learn something | `/snapkin:snapkin-lesson [tag] text` |
+
+<!-- e2e test trigger: cache fix verification -->
