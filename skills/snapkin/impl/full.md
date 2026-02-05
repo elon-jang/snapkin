@@ -168,6 +168,7 @@ Follow your agent instructions to:
 2. Rewrite the Session Context section (between SNAPKIN:SESSION_CONTEXT_START and SNAPKIN:SESSION_CONTEXT_END markers) as a fresh snapshot
 3. NEVER include actual secret values — variable names only
 4. Remove any outdated information
+5. **Next Entry Point verification**: Use Glob to check if files exist before suggesting "Implement X" — if file exists, suggest "Test" instead. Exclude items completed in this session's git diff.
 """
 )
 ```

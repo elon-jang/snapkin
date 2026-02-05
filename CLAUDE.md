@@ -117,9 +117,8 @@ No blockers.
 
 ### Next Entry Point
 
-- **[P1]** Test all subcommands — `/snapkin init`, `/snapkin lesson`, `/snapkin quick`, `/snapkin review`
-- **[P2]** Clear cache and test in fresh session — `rm -rf ~/.claude/plugins/cache/snapkin/`
-- **[P2]** Implement `/snapkin insights` — `skills/snapkin/impl/insights.md` (placeholder only)
+- **[P1]** Push changes to remote — local is 2 commits ahead of origin/master
+- **[P2]** Test `/snapkin insights` in fresh session — implementation exists at `skills/snapkin/impl/insights.md`
 - **[P3]** Monitor marketplace approval — v2.0.0 submitted
 
 ### Recent Changes

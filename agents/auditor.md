@@ -114,6 +114,13 @@ Rules:
 - Maximum 5 entries, highest priority first
 - Each entry must be actionable: include file paths, function names, or specific steps
 
+**CRITICAL — Verification before writing:**
+1. **Check file existence** before suggesting "Implement X" — use Glob to verify
+2. If file exists → suggest "Test X" or "Refine X", NOT "Implement"
+3. If created this session → do NOT list as Next Entry Point (it's already done)
+4. **Exclude completed work**: Items from git diff are done, not pending
+5. Focus on **true next steps**: work that remains AFTER this session ends
+
 ### Recent Changes
 
 List the key files changed in this session (max 10 items — summarize if more):
