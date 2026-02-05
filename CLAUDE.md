@@ -100,15 +100,17 @@ rm -rf ~/.claude/plugins/cache/snapkin/
 ### Last Sync
 
 - **Date**: 2026-02-05
-- **Session**: Initial git commit and plugin cache investigation
+- **Session**: Snapkin v2 implementation — absorbed session-wrap advantages
 
 ### Active Work
 
-- Committed all 12 untracked plugin source files to git (agents, commands, skills, plugin metadata, README, .gitignore)
-- Investigated plugin cache issue — old command version loading despite edits
-- Cleared plugin cache at `~/.claude/plugins/cache/snapkin/` to resolve stale loading
-- Added e2e test trigger comment to SKILL.md to verify cache fix and baseline detection
-- Confirmed cache clear only takes effect in new sessions (skill list loaded at session start)
+- Implemented Snapkin v2: absorbed best features from session-wrap (P0-P3 priority system, Quick/Review modes, validator agent)
+- Added 3-mode execution: Full (default 4-phase workflow), Quick (Session Context only), Review (with confirmation)
+- Created validator agent (Phase 3) using Haiku model for security scan, structure validation, duplicate detection
+- Enhanced historian agent with Deep Extraction and Automation Candidate Detection
+- Updated auditor agent instructions with P0-P3 priority format for Next Entry Point
+- Added architecture comparison doc (`docs/comparison-session-wrap.md`)
+- Updated workflow diagrams in SKILL.md to reflect 4-phase architecture
 
 ### Blockers
 
@@ -116,25 +118,32 @@ No blockers.
 
 ### Next Entry Point
 
-All source files now in git. Cache clear process documented. Next steps:
-- Start new session to verify cache clear took effect
-- Test full `/snapkin:snapkin` workflow end-to-end with fresh cache
-- Verify git diff baseline detection works correctly (should show commits a10765c and 41bcd04)
+- **[P2]** Test Snapkin v2 in real session — validate Quick mode, Review mode, validator Phase 3 — `/snapkin quick "test run"`
+- **[P2]** Verify P0-P3 priority format in Next Entry Point output — `agents/auditor.md:L100-120`
+- **[P3]** Document blog post comparing wrap vs snapkin approach — `docs/blog-wrap-vs-snapkin.md` (currently untracked)
+- **[P3]** Consider marketplace submission after v2 stabilization
 
 ### Recent Changes
 
-- All 12 plugin source files — Initial commit (agents, commands, skills, plugin metadata, docs)
-- `skills/snapkin-workflow/SKILL.md` — Added e2e test trigger comment
-- `CLAUDE.md` — Updated File Structure with .claude-plugin/ and templates, added cache clear instructions
+- `agents/validator.md` — New read-only validator agent (security, structure, dedup, size)
+- `agents/historian.md` — Added Deep Extraction + Automation Candidate Detection
+- `agents/auditor.md` — P0-P3 priority format for Next Entry Point
+- `commands/snapkin.md` — Mode dispatch (Full/Quick/Review), 4-phase workflow
+- `docs/comparison-session-wrap.md` — Architecture comparison document
+- `skills/snapkin-workflow/SKILL.md` — Updated workflow diagrams
+- `templates/CLAUDE.template.md` — P3 tag format example
+- `README.md` — Added cache-clearing note to Development section
+- `LESSONS.md` — Session wrap lessons (in progress)
 
 ### Key Files
 
 ```
-commands/snapkin.md              — Orchestrates full session sync workflow
-agents/auditor.md                — CLAUDE.md owner (conventions + session context)
-agents/historian.md              — LESSONS.md owner
-skills/snapkin-workflow/SKILL.md — Intent routing, workflow documentation
-CLAUDE.md                        — Project conventions + session state
-.claude-plugin/plugin.json       — Plugin metadata for Claude Code CLI
+commands/snapkin.md              — Mode dispatch + 4-phase orchestration
+agents/validator.md              — Phase 3 validator (security, structure, dedup)
+agents/auditor.md                — CLAUDE.md owner with P0-P3 priorities
+agents/historian.md              — LESSONS.md owner with deep extraction
+skills/snapkin-workflow/SKILL.md — Intent routing + workflow documentation
+docs/comparison-session-wrap.md  — Architecture comparison with session-wrap
+CLAUDE.md                        — Conventions + session context
 ```
 <!-- SNAPKIN:SESSION_CONTEXT_END -->
