@@ -65,14 +65,16 @@ claude  # /snapkin:* commands auto-activate
 ### Last Sync
 
 - **Date**: 2026-02-05
-- **Session**: Napkin Stack 5→3 reduction (5 files/3 agents → 2 files/2 agents)
+- **Session**: P0/P1/P2 bug fixes and Session Context improvements
 
 ### Active Work
 
-- Reduced Napkin Stack from 5 documents to 2 (CLAUDE.md + LESSONS.md)
-- Merged CONTEXT.md into CLAUDE.md Session Context section
-- Removed PLAN.md, strategist agent, and snapkin-plan command
-- README.md made read-only (not auto-written by agents)
+- Fixed subagent_type namespace bug (historian → historian.md, auditor → auditor.md)
+- Changed git diff strategy from HEAD~1 to baseline detection (last snapkin sync commit)
+- Added removed plan trigger handling guidance to workflow skill
+- Implemented Session Context size guidelines (40 lines total, max 10 items per list)
+- Added Key Files section to Session Context for critical file awareness
+- Added Write tool to snapkin-lesson allowed tools
 
 ### Blockers
 
@@ -80,23 +82,27 @@ No blockers.
 
 ### Next Entry Point
 
-Architecture reduction complete. Next steps:
-- Test `/snapkin:snapkin-init` in a fresh project to verify 2-file initialization
-- Test `/snapkin:snapkin` to verify 2-agent parallel execution and Session Context rewrite
-- Verify the auditor agent correctly finds and rewrites between SNAPKIN markers
+Session improvement batch complete. Next steps:
+- Investigate plugin cache issue (old command version still loading after edits)
+- Test full `/snapkin:snapkin` workflow end-to-end to validate all fixes
+- Verify git diff baseline detection works correctly in practice
 
 ### Recent Changes
 
-- `agents/auditor.md` — Rewritten: owns only CLAUDE.md, handles both conventions and session context
-- `agents/strategist.md` — Deleted
-- `commands/snapkin.md` — Rewritten: 2 agents, 2 files, session context validation
-- `commands/snapkin-init.md` — Rewritten: 2 files only
-- `commands/snapkin-plan.md` — Deleted
-- `skills/snapkin-workflow/SKILL.md` — Rewritten: 2 agents, 2 files, no plan routing
-- `skills/snapkin-workflow/templates/CLAUDE.template.md` — Added Session Context section with markers
-- `skills/snapkin-workflow/templates/PLAN.template.md` — Deleted
-- `skills/snapkin-workflow/templates/CONTEXT.template.md` — Deleted
-- `skills/snapkin-workflow/templates/README.template.md` — Deleted
-- `.claude-plugin/plugin.json` — Updated description and keywords
-- `.claude-plugin/marketplace.json` — Updated description and keywords
+- `commands/snapkin.md` — Fixed subagent_type bug, git diff baseline detection, Key Files validation
+- `skills/snapkin-workflow/SKILL.md` — Fixed subagent_type names, added removed plan guidance
+- `agents/auditor.md` — Added Key Files sub-section and Size Guidelines to Session Context
+- `skills/snapkin-workflow/templates/CLAUDE.template.md` — Added Key Files section
+- `CLAUDE.md` — Added Key Files section to Session Context
+- `commands/snapkin-lesson.md` — Added Write to allowed-tools
+
+### Key Files
+
+```
+commands/snapkin.md              — Orchestrates full session sync workflow
+agents/auditor.md                — CLAUDE.md owner (conventions + session context)
+agents/historian.md              — LESSONS.md owner
+skills/snapkin-workflow/SKILL.md — Intent routing, workflow documentation
+CLAUDE.md                        — Project conventions + session state
+```
 <!-- SNAPKIN:SESSION_CONTEXT_END -->

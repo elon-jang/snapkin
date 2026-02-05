@@ -24,3 +24,9 @@
 - **[Decision]** Deleted snapkin-plan command along with PLAN.md — explicit plan tracking removed in favor of lightweight session-based workflow.
 - **[Insight]** Agent file ownership is a critical boundary — strict write permissions (Auditor owns CLAUDE.md, Historian owns LESSONS.md) prevent conflicts and make the system more predictable.
 - **[Insight]** Fewer files in the Napkin Stack reduces cognitive load for both agents and users — simpler mental model with just two auto-maintained files (CLAUDE.md, LESSONS.md).
+- **[Error-Fix]** Claude Code subagent routing requires fully qualified names in `subagent_type` parameter — using short names like "historian" instead of "snapkin:historian" in commands/snapkin.md and skills/snapkin-workflow/SKILL.md breaks subagent dispatch.
+- **[Decision]** Git diff baseline for snapkin command changed from `HEAD~1` to last snapkin sync commit detection — provides accurate view of all session work instead of just last commit, especially when multiple commits occur during session.
+- **[Decision]** Session Context size capped at ~40 lines with max 10 items per list (Recent Changes, Key Files) — prevents unbounded growth in CLAUDE.md embedded context that could overwhelm agent prompts.
+- **[Decision]** Added Key Files section to Session Context alongside Recent Changes — provides richer context for agents beyond just modified files, includes core documentation and templates.
+- **[Error-Fix]** snapkin-lesson command was missing Write tool in allowed-tools — command could not actually write to LESSONS.md despite being its primary purpose.
+- **[Decision]** Added routing table entry for removed /snapkin:plan and /snapkin-plan triggers in SKILL.md — provides migration guidance for users attempting to use deprecated command.
